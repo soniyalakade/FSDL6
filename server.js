@@ -1,5 +1,5 @@
 import express from "express";
-import { MongoClient, ObjectId } from "mongodb";
+import { MongoClient } from "mongodb";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -21,27 +21,38 @@ app.get("/api/slots", (req, res) => {
   res.json(slots);
 });
 
-// Create appointment
+// ✅ SINGLE correct POST API
 app.post("/api/appointments", async (req, res) => {
-  const { name, phone, date, slot } = req.body;
+  const { name, phone, date, slot, specialist } = req.body;
 
-  if (!name || !phone || !date || !slot) {
+  // Validation
+  if (!name || !phone || !date || !slot || !specialist) {
     return res.status(400).json({ error: "All fields required" });
   }
 
-  // ❌ Prevent past booking
+  // Prevent past booking
   const today = new Date().toISOString().split("T")[0];
   if (date < today) {
     return res.status(400).json({ error: "Cannot book past dates" });
   }
 
-  // Check slot clash
-  const clash = await appts.findOne({ date, slot });
+  // ✅ FIXED: check clash per specialist
+  const clash = await appts.findOne({ date, slot, specialist });
+
   if (clash) {
-    return res.status(409).json({ error: "Slot already booked" });
+    return res.status(409).json({ error: "Slot already booked for this specialist" });
   }
 
-  const doc = { name, phone, date, slot, createdAt: new Date() };
+  // Insert appointment
+  const doc = {
+    name,
+    phone,
+    date,
+    slot,
+    specialist,
+    createdAt: new Date()
+  };
+
   const out = await appts.insertOne(doc);
 
   res.json({ ok: true, id: out.insertedId });
@@ -57,7 +68,6 @@ app.get("/api/appointments", async (req, res) => {
 
   res.json(list);
 });
-
 
 // Start server
 app.listen(3000, () => {

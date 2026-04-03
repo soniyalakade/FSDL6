@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <!-- Simple Header -->
+  <!-- Header -->
   <header class="header">
     <h1>📅 Hospital Appointment System</h1>
   </header>
@@ -21,10 +21,23 @@
       <form id="f">
         <input name="name" placeholder="Your Name" required>
         <input name="phone" placeholder="Phone Number" required>
+
+        <!-- ✅ Specialist Dropdown -->
+        <select name="specialist" required>
+          <option value="">Select Specialist</option>
+          <option>Cardiologist</option>
+          <option>Gynecologist</option>
+          <option>Pediatrician</option>
+          <option>Dermatologist</option>
+          <option>Orthopedic</option>
+        </select>
+
         <input name="date" type="date" id="date" required>
         <select name="slot" id="slot" required></select>
+
         <button>Book Appointment</button>
       </form>
+
       <p class="muted" id="msg"></p>
     </section>
 
@@ -43,6 +56,7 @@
     const msg = document.getElementById("msg");
     const dateInput = document.getElementById("date");
 
+    // Prevent past date
     dateInput.min = new Date().toISOString().split("T")[0];
 
     async function loadSlots() {
@@ -59,6 +73,7 @@
         <div class="appt">
           <div>
             <strong>${a.name}</strong>
+            <p><b>${a.specialist}</b></p>
             <p>${a.date} • ${a.slot}</p>
           </div>
         </div>
@@ -79,6 +94,7 @@
       const text = res.ok ? "Booked ✅" : (await res.json()).error;
       msg.textContent = text;
 
+      // Auto-hide message
       setTimeout(() => {
         msg.textContent = "";
       }, 3000);
